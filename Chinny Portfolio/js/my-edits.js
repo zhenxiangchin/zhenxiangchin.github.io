@@ -64,7 +64,7 @@ window.CHINNY_EDITS = {
     },
     "top:p:2": {
       "from": "Hi, I'm Chinny (Chin Zhen Xiang), 21. I turn culture, food and feelings into pictures that wiggle. Currently extremely unemployed. Part-time Catan player.",
-      "html": "Hi, I’m Chinny! (21 years old)<br>I’m an illustrator, graphic designer and animator based in Kuala Lumpur, Malaysia.<br><br>I’m an alumnus of the Malaysian Institute of Arts, <br>where I made my first solo film: <br>A Thread of Life | 爱情阿杂.<br><br>I worked on social content for KFC Malaysia and Prudential Malaysia during my time at Naga DBB Tribal."
+      "html": "Hi, I’m Chinny!<br>I’m an illustrator, graphic designer and animator based in Kuala Lumpur, Malaysia.<br><br>I’m an alumnus of the Malaysian Institute of Arts, <br>where I made my first solo film: <br>A Thread of Life | 爱情阿杂.<br><br>I worked on social content for KFC Malaysia and Prudential Malaysia during my time at Naga DBB Tribal."
     },
     "film:dd:3": {
       "from": "2025",
