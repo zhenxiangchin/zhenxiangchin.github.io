@@ -159,6 +159,22 @@
       { title: 'The photoshoot', meta: 'Prudential Agency Awards 2025 · Photography', text: 'My experience at Prudential Agency Awards 2025 photoshoot.', big: true,
         media: [{ src: 'pru-shoot-1', caption: 'At the photoshoot' }, { src: 'pru-shoot-2', caption: 'At the photoshoot' }, { src: 'pru-shoot-3', caption: 'At the photoshoot' }] }
     ] });
+  // Time2Makan (7 Dec 2026): a food finder website, its own category "Web & App", third in the shop.
+  // The live site is hosted on Netlify (its source is in Documents\Time2Makan); this page only shows pictures and a short video of it.
+  const T2M = 'https://time2makan.netlify.app/';
+  projects.splice(2, 0, { id: 'time2makan', cat: 'Web & App', color: '#ff5400', ink: '#3b1f16', accent: '#ffc53d', title: 'Time2Makan', sub: 'A day of makan · Food finder website', year: '2026', cover: 't2m-hero',
+    intro: 'A food finder for Kuala Lumpur that you eat your way through. Scrolling moves the clock from a 7 AM breakfast to supper past midnight, the sun is a fried egg that turns into the moon, and every chapter is a piece of the app you can play with.',
+    tag: 'Web design · UX · Interactive · Personal project · 2026',
+    parts: [
+      { title: 'The live site', meta: 'Works on laptop and phone', text: 'Log a pretend breakfast, swipe cards to pick your lunch, watch the night map light up as real shops open and close, and rip open a postcard sealed in holographic foil.',
+        link: { href: T2M, label: 'Open Time2Makan' },
+        media: [{ type: 'video', poster: 't2m-hero', muted: true, sources: [{ file: 'media/videos/t2m-scroll.mp4', label: 'Scrolling through one day in KL' }] }] },
+      { title: 'Scroll is the clock', meta: '7 AM to midnight', text: 'Each chapter is a meal of the day, and the sky, the egg sun and the KL skyline change with the hour.',
+        media: [{ src: 't2m-log', caption: '8:30 AM · log your breakfast' }, { src: 't2m-lunch', caption: '12:45 PM · swipe cards pick your lunch' },
+          { src: 't2m-postcards', caption: 'Postcards sealed in holographic foil' }, { src: 't2m-supper', caption: '11:30 PM · your Top 10 and your level' },
+          { src: 't2m-night', caption: 'Real opening hours on a real street map', wide: true }] },
+      { title: 'On your phone', meta: 'Mobile layout', big: true, media: [{ src: 't2m-phones', wide: true }] }
+    ] });
   projects.forEach((p, i) => {
     p.index = i;
     p.cutout = p.parts.some(pt => (pt.media || []).some(m => m.src === p.cover && m.cutout));
