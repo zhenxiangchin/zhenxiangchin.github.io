@@ -34,6 +34,7 @@
 <header class="nav" id="nav">
   <a href="#top" class="brand">Chinny <span class="zh">陈震翔</span></a>
   <nav class="nav-links">
+    <a href="#unread">AI video</a>
     <a href="#line">Work</a>
     <a href="#film">Film</a>
     <a href="#achievements">Awards</a>
@@ -85,6 +86,22 @@
         </div>
       </div>
       <div class="line-progress" aria-hidden="true"><i id="lineBar"></i></div>
+    </div>
+  </section>
+
+  <!-- ============ UNREAD HALF (29 Dec 2026): the AI video channel, buildUnread() in site.js ============ -->
+  <section class="unread" id="unread" data-theme="dark">
+    <div class="wrap">
+      <h2 class="uh-title"><img src="../website/media/img/uh-banner.webp" width="1120" height="540" alt="Unread Half"></h2>
+      <p class="uh-role">My documentary channel, made with AI. I’m the founder and creator.</p>
+      <div class="uh-shorts" id="uhShorts"></div>
+      <div id="uhDash"></div>
+      <div class="film-player" id="uhPlayer">
+        <video muted loop playsinline preload="none" poster="../website/media/img/uh-mh370.webp" src="../website/media/videos/uh-mh370-teaser.mp4"></video>
+        <button class="film-play" id="uhPlay" data-cursor="Play"><span class="film-play-ring"></span><b>Play the MH370 film</b><small>14 min · sound on</small></button>
+      </div>
+      <div class="uh-clips" id="uhClips"></div>
+      <button class="btn btn-light" data-open="unread-half" data-cursor="Open">Open the whole project →</button>
     </div>
   </section>
 
@@ -207,6 +224,7 @@
 <script src="../website/js/content.js"></script>
 <script src="../website/js/edits.js"></script>
 <script src="js/my-edits.js"></script>
+<script src="js/dash.js"></script>
 <script src="js/site.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 <script type="module" src="js/logo3d.js"></script>

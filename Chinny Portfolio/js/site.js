@@ -149,7 +149,7 @@
     parts: [
       { title: 'Flagship post', meta: 'Instagram · Jul 2026', text: 'Breast cancer affects many Malaysian women, and the bills keep coming long after treatment. A carousel on what it really costs.',
         media: [{ type: 'tiktok', href: IG('p/DaT77xZCHK9'), badge: 'Instagram', r: .8, cover: 'pru-flagship', caption: 'Flagship post · Jul 2026' }] },
-      { title: 'Hidden Cost series', meta: 'Instagram · PRUMy Critical Care · May – Jun 2026', text: 'Three episodes on the costs of critical illness that come after the hospital: income, home care and the family who rely on you.',
+      { title: 'Hidden Cost series', meta: 'Instagram · PRUMy Critical Care · May – Jun 2026', text: 'Three episodes on the costs of critical illness that come after the hospital: income, home care and the family who rely on you. The images were made in Nano Banana Pro and animated in Kling 3.0.',
         media: [{ type: 'tiktok', href: IG('p/DYl997wDW_4'), badge: 'Instagram', cover: 'pru-ep1', caption: 'Ep 1 · May 2026' },
           { type: 'tiktok', href: IG('reel/DZZFvCIj97S'), badge: 'Instagram', cover: 'pru-ep2', caption: 'Ep 2 · Reel · Jun 2026' },
           { type: 'tiktok', href: IG('reel/DZMimPnzEpO'), badge: 'Instagram', cover: 'pru-ep3', caption: 'Ep 3 · Reel · Jun 2026' }] },
@@ -174,6 +174,22 @@
           { src: 't2m-postcards', caption: 'Postcards sealed in holographic foil' }, { src: 't2m-supper', caption: '11:30 PM · your Top 10 and your level' },
           { src: 't2m-night', caption: 'Real opening hours on a real street map', wide: true }] },
       { title: 'On your phone', meta: 'Mobile layout', big: true, media: [{ src: 't2m-phones', wide: true }] }
+    ] });
+  // Unread Half (28 Dec 2026): Chinny's documentary channel, made with AI tools. Its own category "AI Video", first in the shop.
+  // It also has its own part of the front page (#unread, buildUnread). ../ai-video/ is a short address for job letters that lands there. Only show videos that are already public.
+  const YT = id => 'https://youtu.be/' + id, uhShort = (file, label) => ({ type: 'video', tall: true, poster: file, loop: 'media/videos/' + file + '-loop.mp4', sources: [{ file: 'media/videos/' + file + '.mp4', label }] });
+  const UH_BEST = [uhShort('uh-publishers', 'The Man They Said No To'), uhShort('uh-nasa', 'NASA Said No 11 Times'), uhShort('uh-pizza', 'Two Pizzas That Cost $400 Million')]; // Chinny's three favourites, also on the front page
+  projects.unshift({ id: 'unread-half', cat: 'AI Video', color: '#f01a16', ink: '#ffffff', accent: '#ffb84d', title: 'Unread Half', sub: 'Founder and creator · YouTube & Instagram', year: '2026', cover: 'uh-mh370',
+    intro: 'I choose the stories, direct the look and say yes or no.',
+    tag: 'AI video · Direction · Motion design · Storytelling · 2026',
+    parts: [
+      { title: 'My best three', meta: 'Click one for sound', media: UH_BEST },
+      { title: 'My dashboard', meta: 'Press anything', text: 'I designed it to run the whole channel.', dash: true },
+      { title: 'The MH370 film', meta: '14 min · Dec 2026', big: true, link: { href: 'https://www.youtube.com/@UnreadHalf', label: 'Unread Half on YouTube' }, clips: true,
+        media: [{ type: 'tiktok', href: YT('6B7CPIonujg'), badge: 'YouTube', r: 1.778, cover: 'uh-mh370', caption: 'The Missing Plane That Kept Talking' }] },
+      { title: 'More Shorts', media: [uhShort('uh-still-flying', 'MH370 Was Missing. It Was Still Flying.'), uhShort('uh-tracked', 'This Is How They Tracked MH370')] },
+      { title: 'AI video for Prudential', meta: 'Naga DDB Tribal · May – Jun 2026', text: 'Images in Nano Banana Pro, animated in Kling 3.0.',
+        media: projects.find(p => p.parts.some(pt => pt.title === 'Hidden Cost series')).parts.find(pt => pt.title === 'Hidden Cost series').media }
     ] });
   projects.forEach((p, i) => {
     p.index = i;
@@ -866,6 +882,24 @@
      ========================================================= */
   let filter = 'All';
   const cards = [];
+  /* Unread Half on the front page (29 Dec 2026): the torn banner, the best three videos, the dashboard (js/dash.js) and the MH370 film */
+  function buildUnread() {
+    const sec = $('#unread'), box = $('#uhPlayer'), loop = $('video', box);
+    // the silent clip only runs while you can see it
+    new IntersectionObserver(es => es[0].isIntersecting && !reduced ? loop.play().catch(() => {}) : loop.pause(), { threshold: .3 }).observe(box);
+    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { sec.classList.add('lit'); io.disconnect(); } }, { threshold: .4 });
+    io.observe($('.uh-role')); // not the banner itself: while it is still rolled up it counts as not visible
+    $('#uhPlay').onclick = () => { // the whole film is too big for this site, so it plays from YouTube
+      loop.remove(); box.classList.add('playing');
+      box.insertAdjacentHTML('beforeend', '<iframe src="https://www.youtube-nocookie.com/embed/6B7CPIonujg?autoplay=1&rel=0" title="The Missing Plane That Kept Talking" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>');
+    };
+    clipWall($('#uhClips'));
+    UH_BEST.forEach(m => $('#uhShorts').appendChild(videoPlayer(m)));
+    UH_DASH($('#uhDash'), { site, esc });
+  }
+  // only one video with sound at a time
+  document.addEventListener('play', e => { if (!e.target.muted) $$('video').forEach(v => { if (v !== e.target && !v.muted) v.pause(); }); }, true);
+
   function buildGrid() {
     const cats = ['All', ...new Set(projects.map(p => p.cat))];
     const chips = $('#chips');
@@ -1059,11 +1093,24 @@
   let current = -1, lbList = [], lbIndex = 0;
   // width ÷ height of every picture in media/img, so galleries lay out before the pictures arrive
   const RATIO = {"ag-1":2.263,"ag-10":1.732,"ag-11":1.775,"ag-12":1.802,"ag-13":1.778,"ag-2":2.721,"ag-3":1.787,"ag-4":1.782,"ag-5":1.779,"ag-6":1.797,"ag-7":1.773,"ag-8":1.833,"ag-9":1.817,"ag-board":1.733,"ag-chars-1":1.413,"ag-chars-2":1.413,"bazaar-1":1.603,"bazaar-2":2.36,"bazaar-3":2.023,"bazaar-4":0.75,"closeup-1":0.69,"closeup-2":2.028,"closeup-3":0.633,"cover":1.423,"fan-demonslayer":0.658,"fan-mori":1.0,"fight-fright":0.708,"fruity-buddies":0.864,"h2h-gold":1.41,"h2h-lion":0.523,"h2h-lion-full":0.645,"h2h-honorpad":2.0,"h2h-piece-1":1.416,"h2h-piece-2":0.681,"h2h-piece-3":0.637,"h2h-red":0.896,"h2h-spread-1":1.417,"h2h-spread-2":1.417,"hm-1":1.137,"hm-2":1.417,"hm-3":1.162,"hm-4":0.964,"hm-book":1.045,"hm-cover":0.708,"hm-front":0.705,"lion-dance":2.832,"honor-1":1.98,"honor-2":1.998,"honor-3":2.0,"honor-4":1.998,"hotel-1":1.824,"hotel-2":1.778,"hotel-3":0.937,"hotel-4":1.309,"hotel-5":1.235,"ideal-breakfast":1.435,"jp-1":1.5,"jp-2":1.5,"jp-3":1.5,"jp-30days":0.421,"jp-artbattle":1.499,"jp-group":1.49,"jp-manhole":0.654,"lion-banner-2":2.832,"lion-banner":2.832,"lookback":1.432,"mascot-2":0.517,"mascot-3":0.57,"mascot-standee":0.576,"mascot-wave":0.585,"me-photo":1.25,"monin-board":1.416,"monin-booth":1.414,"monin-chibi":0.927,"monin-girl":0.584,"monin-keychains":1.427,"monin-logo":0.998,"monin-page":1.413,"monin-photo":1.78,"monin-tees":1.508,"monin-tote-art":1.0,"morning-market":1.414,"nlp-1":0.711,"nlp-2":0.703,"nlp-3":0.716,"nlp-4":0.728,"nlp-5":0.692,"nlp-6":0.735,"nlp-7":0.705,"nlp-cover":0.705,"nlp3d-1":0.849,"nlp3d-2":1.778,"nlp3d-3":1.778,"nlp3d-4":1.778,"nlp3d-5":1.778,"pixel-snow":1.0,"pixel-vi":1.0,"popcorn-pack-2":1.787,"popcorn-pack":1.489,"popcorn-page":1.413,"posters-page":1.413,"prog-1":1.778,"prog-2":1.778,"prog-3":1.778,"prog-4":1.778,"prog-5":1.778,"redpacket-page":1.413,"reel-manga":1.778,"reel-meowzilla":1.778,"reel-spaceboyfriend":1.333,"reel-watch":1.778,"rhino-phone":0.554,"room-1":1.776,"room-2":1.776,"room-3":1.601,"samzilla-d1":0.943,"samzilla-d2":0.946,"samzilla-d3":0.943,"samzilla":1.432,"sang-kelembai":1.421,"self-expression":0.707,"shoyuemi":0.835,"sketch-1":0.703,"sketch-2":0.683,"sketch-3":0.718,"sketch-4":0.864,"sketch-5":0.583,"sketch-6":0.757,"sketch-7":0.651,"sketch-8":0.8,"sketch-9":0.8,"smile-cover":0.707,"smile-p1":0.707,"smile-p2":0.708,"smile-p3":0.707,"smile-p4":2.549,"soda-1":1.778,"soda-2":1.778,"texture-study":0.831,"tol-fyp-1":1.334,"tol-fyp-2":1.333,"tol-fyp-3":1.342,"tol-fyp-4":1.926,"tol-mascot":0.576,"tol-merch":1.413,"tol-miaville-1":1.302,"tol-miaville-2":1.5,"tol-miaville-3":1.333,"tol-miaville-4":0.871,"tol-miaville-poster":0.707,"tol-poster":0.708,"tol-shop":2.123,"tol-still-01":2.162,"tol-still-02":1.777,"tol-still-03":1.874,"tol-still-04":1.873,"tol-still-05":1.977,"tol-still-06":2.128,"tol-still-07":2.165,"tol-still-08":1.94,"tol-still-09":1.777,"tol-still-10":1.777,"tol-still-11":2.206,"turf-war":1.411,"vi-texture":0.909};
+  // silent clips only run while you can see them
+  const seen = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => { if (v.muted) isIntersecting && !reduced ? v.play().catch(() => {}) : v.pause(); }), { threshold: .2 });
+  function clipWall(box) { // nine moments from the MH370 film
+    for (let i = 1; i < 10; i++) { const v = el('video'); v.muted = v.defaultMuted = v.loop = v.playsInline = true; v.preload = 'metadata'; v.src = site(`media/videos/uh-clip-${i}.mp4`); box.append(v); seen.observe(v); }
+    return box;
+  }
   function videoPlayer(m) {
+    if (m.loop) { // a silent moving preview; a click plays the whole video with sound
+      const s = m.sources[0], f = el('figure', 'g-item g-video tall uh-short', `<button aria-label="Play ${esc(s.label)}"><video muted loop playsinline preload="none" poster="${imgSrc(m.poster)}" src="${site(m.loop)}"></video><span class="tt-play" aria-hidden="true"></span></button><figcaption>${esc(s.label)}</figcaption>`);
+      const b = $('button', f), v = $('video', f); v.muted = true; b.dataset.cursor = 'Play'; seen.observe(v);
+      b.onclick = () => { b.replaceWith(v); seen.unobserve(v); v.muted = v.loop = false; v.controls = true; v.src = site(s.file); v.play().catch(() => {}); };
+      return f;
+    }
     const f = el('figure', 'g-item g-video' + (m.tall ? ' tall' : '')); // tall = a phone-shaped (portrait) video
     const v = el('video'); v.controls = !m.muted; v.playsInline = true; v.preload = 'metadata';
     if (m.muted) { v.muted = v.defaultMuted = v.autoplay = v.loop = true; } // a silent loop, like a moving picture
     if (m.poster) v.poster = imgSrc(m.poster);
+    if (m.r) v.style.aspectRatio = m.r; // its own shape instead of 16:9
     const cap = el('figcaption', '', '');
     f.append(v, cap);
     let i = 0;
@@ -1130,6 +1177,8 @@
       if (multi) s.innerHTML = `<aside class="p-aside"><span class="p-num">${String(k + 1).padStart(2, '0')}</span><h2>${esc(part.title)}</h2>${part.meta ? `<p class="meta">${esc(part.meta)}</p>` : ''}${part.text ? `<p class="text">${esc(part.text)}</p>` : ''}${part.link ? `<p class="text"><a class="p-link" href="${esc(part.link.href)}" target="_blank" rel="noopener">${esc(part.link.label)} ↗</a></p>` : ''}</aside>`;
       const g = s.appendChild(el('div', 'g-rows')), side = $('.p-aside', s);
       if (part.row) { g.classList.add('sized'); g.style.setProperty('--sized', part.row + 'px'); } // bigger pictures (not on phones, css)
+      if (part.dash) g.after(UH_DASH(el('div'), { site, esc, start: 'team' })); // js/dash.js
+      if (part.clips) g.after(clipWall(el('div', 'uh-clips')));
       (part.media || []).forEach(m => (m.aside && side ? side : g).appendChild(galleryItem(m, part.title || name, p))); // aside: under the words on the left
       g.appendChild(el('i', 'g-fill'));
       if (part.download) s.appendChild(el('p', 'p-download', `<a class="btn" href="${site(part.download.file)}" download>${esc(part.download.label)} ↓</a>`)); // the whole book, under its pictures
@@ -1298,9 +1347,10 @@
        name = what a screen reader calls it
        go   = what a click does. Leave it out and the sticker is just for looking at.
      They don't peel off (Chinny, 25 Nov 2026). */
+  // scroll to a part of the page. Adds up offsetTop because the TV zoom shrinks the page at the top, so the browser's own jump lands too early.
+  const goPart = (n, behavior, gap = 0) => { let y = -gap; for (; n; n = n.offsetParent) y += n.offsetTop; scrollTo({ top: y, behavior: reduced ? 'instant' : behavior }); };
   const playFilm = () => {
-    let y = -40; for (let n = $('#film'); n; n = n.offsetParent) y += n.offsetTop;
-    scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+    goPart($('#film'), 'smooth', 40);
     if (!$('#filmPlayer').classList.contains('playing')) $('#filmPlay').click();
   };
   const STICKERS = [
@@ -1476,7 +1526,7 @@
   }
   if (FX.tvRoom) $('#filmPlayer').insertAdjacentHTML('beforeend', GOLD); // in edit mode too, so its size can be changed
   buildTV();
-  splitTitle(); heroArt(); heroReel(); if (FX.marquee) buildMarquee(); if (FX.line) buildLine(); buildFilm(); buildGrid(); buildAchievements(); buildAbout(); makanButton();
+  splitTitle(); heroArt(); heroReel(); if (FX.marquee) buildMarquee(); if (FX.line) buildLine(); buildFilm(); buildUnread(); buildGrid(); buildAchievements(); buildAbout(); makanButton();
   if (FX.puppet) buildPuppet(); if (FX.thread) buildCord(); wireOverlays(); watchTheme(); sizeCanvas();
   buildCursor(FX.oldCursor);
   sizeLine(); measure(); buildThread(); measureLetters();
@@ -1494,4 +1544,12 @@
     sizeSoon();
   });
   const h = location.hash.match(/^#p\/(.+)$/); if (h) openProject(h[1], true);
+  // a link straight to one part of the page (../ai-video/ goes to #unread): go there again once everything has its final size
+  const part = /^#[a-z]+$/.test(location.hash) && !EDITING && $(location.hash);
+  if (part) {
+    const stay = () => goPart(part, 'instant'), ro = new ResizeObserver(stay); let moved = false;
+    addEventListener('load', () => setTimeout(() => { if (moved) return; stay(); ro.observe($('#main')); setTimeout(() => ro.disconnect(), 4000); }, 400)); // pictures above it may still change the height
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, () => { moved = true; ro.disconnect(); }, { once: true, passive: true, capture: true })); // never fight the visitor
+  }
+  if (!EDITING) $$('.nav-links a[href^="#"]').forEach(a => a.addEventListener('click', e => { const n = $(a.getAttribute('href')); if (n && n.offsetParent) { e.preventDefault(); goPart(n, 'smooth'); } }));
 })();

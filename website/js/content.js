@@ -339,6 +339,8 @@ window.PORTFOLIO = {
      img:   a picture, shown whole (use wide/landscape pictures, tall ones leave big empty sides)
      open:  which project opens when someone clicks "Now playing" */
   showreel: [
+    { title: 'Unread Half · my AI video channel', video: 'uh-best-three', img: 'uh-best-three', open: 'unread-half' },
+    { title: 'Unread Half · MH370 film', video: 'uh-mh370-teaser', img: 'uh-mh370', open: 'unread-half' },
     { title: 'A Thread of Life', video: 'reel-tol-1', img: 'tol-still-01', open: 'thread' },
     { title: 'Meowzilla · poster animation', video: 'reel-meowzilla', open: 'identity-4' },
     { title: 'Hands to Heart: The Dance of the Lion', img: 'lion-dance', open: 'illustration-1' },
